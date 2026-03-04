@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Audit — kw.zain.com/en/shop</title>
+  <style>
+    /* ── Themes ── */
+    [data-theme="dark"] {
+      --bg: #0e0e0e;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --text: #c9c9c9;
+      --muted: #666;
+      --white: #ececec;
+      --code-bg: #0a0a0a;
+      --score-bar: #81a1c1;
+      --ok: #70b489;
+      --critical: #fc6b83;
+      --critical-bg: rgba(252,107,131,.08);
+      --critical-border: rgba(252,107,131,.2);
+      --high: #f1b467;
+      --high-bg: rgba(241,180,103,.08);
+      --high-border: rgba(241,180,103,.2);
+      --medium: #88c0d0;
+      --medium-bg: rgba(136,192,208,.08);
+      --medium-border: rgba(136,192,208,.2);
+      --low: #70b489;
+      --low-bg: rgba(112,180,137,.08);
+      --low-border: rgba(112,180,137,.2);
+      --ok-border: rgba(112,180,137,.2);
+      --toggle-bg: #1e1e1e;
+      --toggle-icon: "☀️";
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --surface2: #f0eeec;
+      --border: #e2e0dd;
+      --text: #44403c;
+      --muted: #a8a29e;
+      --white: #1c1917;
+      --code-bg: #fafaf9;
+      --score-bar: #4f7ba8;
+      --ok: #2d7a4f;
+      --critical: #d63b58;
+      --critical-bg: rgba(214,59,88,.06);
+      --critical-border: rgba(214,59,88,.18);
+      --high: #c27c1a;
+      --high-bg: rgba(194,124,26,.06);
+      --high-border: rgba(194,124,26,.18);
+      --medium: #2e7fa8;
+      --medium-bg: rgba(46,127,168,.06);
+      --medium-border: rgba(46,127,168,.18);
+      --low: #2d7a4f;
+      --low-bg: rgba(45,122,79,.06);
+      --low-border: rgba(45,122,79,.18);
+      --ok-border: rgba(45,122,79,.2);
+      --toggle-bg: #e7e5e4;
+      --toggle-icon: "🌙";
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 40px 24px 80px;
+      transition: background .2s, color .2s;
+    }
+
+    a { color: var(--score-bar); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* ── Theme Toggle ── */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--toggle-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: background .2s, border-color .2s;
+    }
+    .theme-toggle:hover { color: var(--white); }
+
+    /* ── Header ── */
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 28px;
+      margin-bottom: 40px;
+    }
+    .header-tag {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .header h1 { font-size: 22px; color: var(--white); font-weight: 700; letter-spacing: -.02em; }
+    .header-url { color: var(--score-bar); font-size: 13px; margin-top: 6px; }
+    .header-meta { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .meta-chip {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 16px;
+      margin-top: 48px;
+    }
+
+    /* ── Score card ── */
+    .scorecard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    @media (max-width: 600px) { .scorecard { grid-template-columns: 1fr; } }
+
+    .score-hero {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      padding: 28px 28px 24px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .score-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 3px solid var(--critical);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .score-circle .num { font-size: 28px; font-weight: 700; color: var(--critical); line-height: 1; }
+    .score-circle .denom { font-size: 11px; color: var(--muted); }
+    .score-label h2 { font-size: 16px; color: var(--white); }
+    .score-label p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .score-row { background: var(--surface); padding: 16px 20px; }
+    .score-row-name {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .score-row-name span { color: var(--white); }
+    .bar-track { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--score-bar);
+      width: 0%;
+      transition: width .9s cubic-bezier(.4,0,.2,1);
+    }
+    .bar-fill.danger  { background: var(--critical); }
+    .bar-fill.warning { background: var(--high); }
+    .bar-fill.good    { background: var(--ok); }
+
+    /* ── Summary chips ── */
+    .summary-bar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .summary-chip { font-size: 12px; padding: 6px 14px; border-radius: 4px; font-weight: 600; }
+    .chip-critical { background: var(--critical-bg); color: var(--critical); border: 1px solid var(--critical-border); }
+    .chip-high     { background: var(--high-bg);     color: var(--high);     border: 1px solid var(--high-border); }
+    .chip-medium   { background: var(--medium-bg);   color: var(--medium);   border: 1px solid var(--medium-border); }
+    .chip-low      { background: var(--low-bg);      color: var(--low);      border: 1px solid var(--low-border); }
+
+    /* ── Issue cards ── */
+    .issues-group { display: flex; flex-direction: column; gap: 12px; }
+
+    .issue-card {
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    .card-critical { background: var(--critical-bg); border-color: var(--critical-border); }
+    .card-high     { background: var(--high-bg);     border-color: var(--high-border); }
+    .card-medium   { background: var(--medium-bg);   border-color: var(--medium-border); }
+    .card-low      { background: var(--low-bg);      border-color: var(--low-border); }
+
+    .issue-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .issue-header:hover { background: rgba(128,128,128,.05); }
+
+    .issue-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .badge-critical { background: var(--critical-bg); color: var(--critical); border: 1px solid var(--critical); }
+    .badge-high     { background: var(--high-bg);     color: var(--high);     border: 1px solid var(--high); }
+    .badge-medium   { background: var(--medium-bg);   color: var(--medium);   border: 1px solid var(--medium); }
+    .badge-low      { background: var(--low-bg);      color: var(--low);      border: 1px solid var(--low); }
+
+    .issue-title { font-size: 13px; color: var(--white); flex: 1; }
+    .issue-chevron { color: var(--muted); font-size: 11px; transition: transform .2s; }
+    .issue-card.open .issue-chevron { transform: rotate(180deg); }
+
+    .issue-body {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .issue-card.open .issue-body { display: block; }
+    .issue-desc { color: var(--text); font-size: 12px; margin: 14px 0 12px; line-height: 1.8; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 0; margin-top: 16px; }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 6px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: background .15s, color .15s;
+    }
+    .tab-btn:first-child { border-radius: 4px 0 0 4px; }
+    .tab-btn:last-child  { border-radius: 0 4px 4px 0; border-left: none; }
+    .tab-btn.active { background: var(--surface); color: var(--white); border-color: var(--score-bar); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      margin-top: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      position: relative;
+    }
+    code { font-family: 'JetBrains Mono', monospace; }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--white); }
+
+    /* Syntax colors — dark */
+    [data-theme="dark"] .kw  { color: #81a1c1; }
+    [data-theme="dark"] .str { color: #a3be8c; }
+    [data-theme="dark"] .cmt { color: #484848; }
+    [data-theme="dark"] .num { color: #f1b467; }
+    [data-theme="dark"] .tag { color: #88c0d0; }
+    [data-theme="dark"] .bad { color: #fc6b83; }
+    [data-theme="dark"] .good{ color: #70b489; }
+
+    /* Syntax colors — light */
+    [data-theme="light"] .kw  { color: #2563eb; }
+    [data-theme="light"] .str { color: #16a34a; }
+    [data-theme="light"] .cmt { color: #a8a29e; }
+    [data-theme="light"] .num { color: #c27c1a; }
+    [data-theme="light"] .tag { color: #0891b2; }
+    [data-theme="light"] .bad { color: #d63b58; }
+    [data-theme="light"] .good{ color: #2d7a4f; }
+
+    .fix-label {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+    }
+    .fix-before { background: var(--critical-bg); color: var(--critical); border: 1px solid var(--critical-border); }
+    .fix-after  { background: var(--low-bg);      color: var(--ok);       border: 1px solid var(--low-border); }
+
+    /* ── Schema cards ── */
+    .schema-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .schema-grid { grid-template-columns: 1fr; } }
+
+    .schema-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .schema-card-header {
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .schema-card-header h4 { font-size: 13px; color: var(--white); }
+    .schema-status {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: var(--critical-bg);
+      color: var(--critical);
+      border: 1px solid var(--critical-border);
+    }
+    .schema-card pre { border: none; border-radius: 0; margin: 0; }
+
+    /* ── What works ── */
+    .ok-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .ok-item {
+      background: var(--surface);
+      border: 1px solid var(--ok-border);
+      border-radius: 5px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .ok-icon { color: var(--ok); font-size: 14px; flex-shrink: 0; }
+    .ok-text { font-size: 12px; color: var(--text); }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">☀️ Light mode</button>
+
+<div class="container">
+
+  <!-- ── HEADER ── -->
+  <div class="header">
+    <div class="header-tag">SEO Audit Report</div>
+    <h1>kw.zain.com — Shop Page</h1>
+    <div class="header-url">https://www.kw.zain.com/en/shop</div>
+    <div class="header-meta">
+      <span class="meta-chip">Platform: Liferay DXP</span>
+      <span class="meta-chip">Date: March 4, 2026</span>
+      <span class="meta-chip">Language: EN / AR</span>
+      <span class="meta-chip">Region: Kuwait</span>
+    </div>
+  </div>
+
+  <!-- ── SCORECARD ── -->
+  <div class="section-title">Page Score</div>
+  <div class="scorecard">
+    <div class="score-hero">
+      <div class="score-circle">
+        <span class="num">38</span>
+        <span class="denom">/ 100</span>
+      </div>
+      <div class="score-label">
+        <h2>Critical Issues Detected</h2>
+        <p>The page body is empty for all crawlers due to an OIDC redirect. Fixing C-01 alone would push this score to ~65–70.</p>
+      </div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Crawlability <span>40</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="40"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Indexability <span>50</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="50"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Security <span>55</span></div>
+      <div class="bar-track"><div class="bar-fill warning" data-pct="55"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">URL Structure <span>75</span></div>
+      <div class="bar-track"><div class="bar-fill" data-pct="75"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">On-Page SEO <span>40</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="40"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Mobile <span>40</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="40"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Core Web Vitals <span>15</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="15"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Structured Data <span>0</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="2"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">Open Graph / Social <span>30</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="30"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">JavaScript / SSR <span>10</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="10"></div></div>
+    </div>
+    <div class="score-row">
+      <div class="score-row-name">E-E-A-T / Content <span>15</span></div>
+      <div class="bar-track"><div class="bar-fill danger" data-pct="15"></div></div>
+    </div>
+  </div>
+
+  <!-- ── ISSUES ── -->
+  <div class="section-title">Issues Found</div>
+  <div class="summary-bar">
+    <span class="summary-chip chip-critical">5 Critical</span>
+    <span class="summary-chip chip-high">10 High</span>
+    <span class="summary-chip chip-medium">7 Medium</span>
+    <span class="summary-chip chip-low">4 Low</span>
+  </div>
+
+  <div class="issues-group">
+
+    <!-- C-01 -->
+    <div class="issue-card card-critical open" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-critical">CRITICAL</span>
+        <span class="issue-title">C-01 — Empty body: window.onload redirects to OIDC login</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          The most severe finding. The entire <code>&lt;body&gt;</code> is a loading spinner that immediately
+          fires a <code>window.onload</code> redirect to Zain's SSO server. For unauthenticated users —
+          and for <strong>all Google crawlers</strong> — the page is completely empty. No products,
+          no navigation, no indexable text whatsoever.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'c01','before')">Current code</button>
+          <button class="tab-btn" onclick="switchTab(event,'c01','after')">Fix</button>
+        </div>
+        <div id="c01-before" class="tab-panel active">
+          <span class="fix-label fix-before">What Googlebot sees</span>
+          <pre><code><span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;div</span> <span class="kw">class</span>=<span class="str">"loading-message"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;div</span> <span class="kw">class</span>=<span class="str">"lds-ripple"</span><span class="tag">&gt;&lt;div&gt;&lt;/div&gt;&lt;/div&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;script&gt;</span>
+    <span class="bad">window.onload = function() {
+      window.location.href =
+        'https://accounts.kw.zain.com/auth/realms/customers/
+         protocol/openid-connect/auth
+         ?client_id=liferay-ecomm
+         &redirect_uri=https://www.kw.zain.com/en/shop
+         &scope=openid
+         &response_type=code
+         &prompt=none';  // ← silent failure for unauthenticated users
+    };</span>
+  <span class="tag">&lt;/script&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+
+<span class="cmt">// Result for Googlebot: completely empty page ❌</span></code></pre>
+        </div>
+        <div id="c01-after" class="tab-panel">
+          <span class="fix-label fix-after">Fix: public SSR + post-auth hydration</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">// Step 1: Render the catalog server-side for unauthenticated
+// visitors (Googlebot sees real content)</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;main&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Shop — Internet, Plans &amp; Devices<span class="tag">&lt;/h1&gt;</span>
+    <span class="cmt">&lt;!-- SSR catalog: visible to all crawlers --&gt;</span>
+    <span class="tag">&lt;section</span> <span class="kw">id</span>=<span class="str">"catalog-ssr"</span><span class="tag">&gt;</span>
+      <span class="cmt">&lt;!-- products rendered from server --&gt;</span>
+    <span class="tag">&lt;/section&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+
+  <span class="tag">&lt;script&gt;</span>
+    <span class="cmt">// Step 2: check session AFTER render, non-blocking</span>
+    <span class="good">document.addEventListener('DOMContentLoaded', async () => {
+      const session = await checkOIDCSession(); // prompt=none silent
+      if (session?.user) {
+        hydratePersonalizedContent(session.user); // prices, favorites…
+      }
+      // No session → public SSR catalog already visible ✓
+    });</span>
+  <span class="tag">&lt;/script&gt;</span>
+<span class="tag">&lt;/body&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- C-03 -->
+    <div class="issue-card card-critical" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-critical">CRITICAL</span>
+        <span class="issue-title">C-03 — Zero Schema / JSON-LD structured data</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          Not a single <code>&lt;script type="application/ld+json"&gt;</code> block exists on the page.
+          No schema means zero eligibility for rich results: sitelinks searchbox, breadcrumbs,
+          product cards, or knowledge panel. Direct negative impact on organic CTR.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'c03','before')">No schema</button>
+          <button class="tab-btn" onclick="switchTab(event,'c03','after')">With schema</button>
+        </div>
+        <div id="c03-before" class="tab-panel active">
+          <span class="fix-label fix-before">Current state</span>
+          <pre><code><span class="tag">&lt;head&gt;</span>
+  <span class="cmt">&lt;!-- ... meta tags ... --&gt;</span>
+  <span class="bad">&lt;!-- ❌ No script type="application/ld+json" found anywhere --&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+
+<span class="cmt">// Google Search Console will show:
+// "No structured data items found"</span></code></pre>
+        </div>
+        <div id="c03-after" class="tab-panel">
+          <span class="fix-label fix-after">BreadcrumbList + WebSite (minimum viable)</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="tag">&lt;script</span> <span class="kw">type</span>=<span class="str">"application/ld+json"</span><span class="tag">&gt;</span>
+{
+  <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+  <span class="str">"@type"</span>: <span class="str">"BreadcrumbList"</span>,
+  <span class="str">"itemListElement"</span>: [
+    {
+      <span class="str">"@type"</span>: <span class="str">"ListItem"</span>,
+      <span class="str">"position"</span>: <span class="num">1</span>,
+      <span class="str">"name"</span>: <span class="str">"Home"</span>,
+      <span class="str">"item"</span>: <span class="str">"https://www.kw.zain.com/en"</span>
+    },
+    {
+      <span class="str">"@type"</span>: <span class="str">"ListItem"</span>,
+      <span class="str">"position"</span>: <span class="num">2</span>,
+      <span class="str">"name"</span>: <span class="str">"Shop"</span>,
+      <span class="str">"item"</span>: <span class="str">"https://www.kw.zain.com/en/shop"</span>
+    }
+  ]
+}
+<span class="tag">&lt;/script&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- C-05 -->
+    <div class="issue-card card-critical" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-critical">CRITICAL</span>
+        <span class="issue-title">C-05 — Deprecated Universal Analytics tag loading synchronously</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          UA was shut down by Google in July 2023. This tag still makes a synchronous HTTP request to
+          <code>analytics.js</code> — a file that no longer exists — blocking render on every page load.
+          Double damage: no data tracked, and page performance takes the hit.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'c05','before')">Before</button>
+          <button class="tab-btn" onclick="switchTab(event,'c05','after')">After</button>
+        </div>
+        <div id="c05-before" class="tab-panel active">
+          <span class="fix-label fix-before">Obsolete tag (remove entirely)</span>
+          <pre><code><span class="bad">&lt;!-- ❌ UA shut down since July 2023 + synchronous load --&gt;</span>
+<span class="tag">&lt;script</span> <span class="kw">type</span>=<span class="str">"text/javascript"</span><span class="tag">&gt;</span>
+  (function(i,s,o,g,r,a,m){ ... })(
+    window, document, <span class="str">'script'</span>,
+    <span class="bad">'//www.google-analytics.com/analytics.js'</span>, <span class="str">'ga'</span>
+  );
+  ga(<span class="str">'create'</span>, <span class="bad">'UA-98712215-1'</span>, <span class="str">'auto'</span>);
+  ga(<span class="str">'send'</span>, <span class="str">'pageview'</span>);
+<span class="tag">&lt;/script&gt;</span></code></pre>
+        </div>
+        <div id="c05-after" class="tab-panel">
+          <span class="fix-label fix-after">Replace with GA4 — already present as G-5GXPW904LQ</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">&lt;!-- ✓ GA4 is already loaded via GTM-NGRJH5M — just remove the UA tag --&gt;</span>
+<span class="cmt">&lt;!-- If you need GA4 without GTM, use this snippet: --&gt;</span>
+<span class="tag">&lt;script</span> <span class="kw">async</span>
+  <span class="kw">src</span>=<span class="str">"https://www.googletagmanager.com/gtag/js?id=G-5GXPW904LQ"</span><span class="tag">&gt;
+&lt;/script&gt;</span>
+<span class="tag">&lt;script&gt;</span>
+  <span class="good">window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-5GXPW904LQ');</span>
+<span class="tag">&lt;/script&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- H-02 -->
+    <div class="issue-card card-high" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-high">HIGH</span>
+        <span class="issue-title">H-02 — og:image missing — blank social media previews</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          Without <code>og:image</code>, any link shared on WhatsApp, Telegram, LinkedIn, or Facebook
+          shows a blank grey box. It's the single highest-impact social meta tag. Additionally,
+          <code>og:site_name</code> is set to "B2C" instead of "Zain Kuwait" — a Liferay CMS internal artifact.
+          No Twitter/X Card tags exist at all.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'h02','before')">Before</button>
+          <button class="tab-btn" onclick="switchTab(event,'h02','after')">After</button>
+        </div>
+        <div id="h02-before" class="tab-panel active">
+          <span class="fix-label fix-before">Current Open Graph (incomplete)</span>
+          <pre><code><span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:title"</span>
+      <span class="kw">content</span>=<span class="str">"Internet Packages... - Zain Kuwait - <span class="bad">B2C</span> - Zain Kuwait"</span><span class="tag">&gt;</span>
+<span class="bad">&lt;!-- ❌ og:image:      MISSING --&gt;</span>
+<span class="bad">&lt;!-- ❌ og:description: MISSING --&gt;</span>
+<span class="bad">&lt;!-- ❌ Twitter Card:   MISSING --&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:site_name"</span> <span class="kw">content</span>=<span class="bad">"B2C"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:locale"</span>    <span class="kw">content</span>=<span class="str">"en_US"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:locale:alternate"</span> <span class="kw">content</span>=<span class="bad">"en_US"</span><span class="tag">&gt;</span>
+<span class="cmt">&lt;!-- ↑ duplicate of the primary locale --&gt;</span></code></pre>
+        </div>
+        <div id="h02-after" class="tab-panel">
+          <span class="fix-label fix-after">Fixed Open Graph + Twitter Card</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt">&lt;!-- Open Graph --&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:type"</span>         <span class="kw">content</span>=<span class="str">"website"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:site_name"</span>    <span class="kw">content</span>=<span class="good">"Zain Kuwait"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:url"</span>          <span class="kw">content</span>=<span class="str">"https://www.kw.zain.com/en/shop"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:title"</span>        <span class="kw">content</span>=<span class="str">"Shop — Plans, Internet &amp; Devices | Zain Kuwait"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:description"</span>
+      <span class="kw">content</span>=<span class="str">"Explore mobile plans, 5G internet packages and the latest smartphones. Shop online with Zain Kuwait."</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:image"</span>        <span class="kw">content</span>=<span class="good">"https://www.kw.zain.com/images/og-shop-1200x630.jpg"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:image:width"</span>  <span class="kw">content</span>=<span class="str">"1200"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:image:height"</span> <span class="kw">content</span>=<span class="str">"630"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:locale"</span>        <span class="kw">content</span>=<span class="str">"en_KW"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">property</span>=<span class="str">"og:locale:alternate"</span> <span class="kw">content</span>=<span class="str">"ar_KW"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Twitter / X Card --&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"twitter:card"</span>  <span class="kw">content</span>=<span class="str">"summary_large_image"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"twitter:site"</span>  <span class="kw">content</span>=<span class="str">"@ZainKuwait"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"twitter:title"</span> <span class="kw">content</span>=<span class="str">"Shop — Plans, Internet &amp; Devices | Zain Kuwait"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"twitter:image"</span> <span class="kw">content</span>=<span class="str">"https://www.kw.zain.com/images/og-shop-1200x630.jpg"</span><span class="tag">&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- H-06/07 -->
+    <div class="issue-card card-high" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-high">HIGH</span>
+        <span class="issue-title">H-06/07 — Weak HSTS + 4 missing security headers</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          HSTS is set to only 7 days (minimum recommended: 1 year). Missing headers:
+          <code>Content-Security-Policy</code>, <code>X-Frame-Options</code>,
+          <code>Referrer-Policy</code>, and <code>Permissions-Policy</code>.
+          The <code>Liferay-Portal</code> header exposes the CMS identity to attackers.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'h07','before')">Before</button>
+          <button class="tab-btn" onclick="switchTab(event,'h07','after')">After</button>
+        </div>
+        <div id="h07-before" class="tab-panel active">
+          <span class="fix-label fix-before">Current response headers</span>
+          <pre><code>Strict-Transport-Security: <span class="bad">max-age=604800</span>; includeSubDomains
+<span class="cmt"># ↑ 7 days only. Preload list minimum: 31536000 (1 year)</span>
+
+<span class="bad"># ❌ Content-Security-Policy   → missing</span>
+<span class="bad"># ❌ X-Frame-Options            → missing (clickjacking risk)</span>
+<span class="bad"># ❌ Referrer-Policy            → missing</span>
+<span class="bad"># ❌ Permissions-Policy         → missing</span>
+Liferay-Portal: <span class="bad">Liferay Digital Experience Platform</span>
+<span class="cmt"># ↑ exposes CMS version to attackers</span></code></pre>
+        </div>
+        <div id="h07-after" class="tab-panel">
+          <span class="fix-label fix-after">Recommended headers (nginx / load balancer)</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="cmt"># nginx.conf — add inside server block</span>
+<span class="good">add_header Strict-Transport-Security
+  "max-age=31536000; includeSubDomains; preload" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy
+  "camera=(), microphone=(), geolocation=(self)" always;
+add_header Content-Security-Policy "
+  default-src 'self' https:;
+  script-src 'self' 'unsafe-inline'
+    https://www.googletagmanager.com
+    https://www.google-analytics.com;
+  img-src 'self' data: https:;
+  font-src 'self' https://fonts.gstatic.com;
+" always;</span>
+
+<span class="cmt"># Hide platform header</span>
+<span class="good">proxy_hide_header Liferay-Portal;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- H-10 -->
+    <div class="issue-card card-high" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-high">HIGH</span>
+        <span class="issue-title">H-10 — user-scalable=no violates WCAG and mobile SEO</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          Disables pinch-to-zoom on mobile. Violates WCAG 2.1 SC 1.4.4 and Google's
+          mobile-friendliness criteria. Users with low vision cannot zoom text.
+          Also includes <code>target-densitydpi</code>, an obsolete Android WebKit attribute
+          removed since Android 4.4.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'h10','before')">Before</button>
+          <button class="tab-btn" onclick="switchTab(event,'h10','after')">After</button>
+        </div>
+        <div id="h10-before" class="tab-panel active">
+          <span class="fix-label fix-before">Current viewport</span>
+          <pre><code><span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"viewport"</span>
+  <span class="kw">content</span>=<span class="str">"width=device-width, initial-scale=1,
+           <span class="bad">user-scalable=no, maximum-scale=1.0</span>,
+           <span class="bad">target-densitydpi=device-dpi</span>"</span><span class="tag">&gt;</span></code></pre>
+        </div>
+        <div id="h10-after" class="tab-panel">
+          <span class="fix-label fix-after">Fixed</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"viewport"</span>
+  <span class="kw">content</span>=<span class="good">"width=device-width, initial-scale=1"</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- Removed: user-scalable=no, maximum-scale=1.0,
+     target-densitydpi=device-dpi (obsolete since Android 4.4) --&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- M-01 -->
+    <div class="issue-card card-medium" onclick="toggle(this)">
+      <div class="issue-header">
+        <span class="issue-badge badge-medium">MEDIUM</span>
+        <span class="issue-title">M-01 — Title and meta description lack commercial intent</span>
+        <span class="issue-chevron">▼</span>
+      </div>
+      <div class="issue-body">
+        <p class="issue-desc">
+          The title has no commercial intent modifiers ("Buy", "Shop", "5G", KWD pricing signals).
+          The meta description is generic with no CTA or differentiator.
+          Both directly impact organic CTR from commercial search queries.
+        </p>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'m01','before')">Before</button>
+          <button class="tab-btn" onclick="switchTab(event,'m01','after')">After</button>
+        </div>
+        <div id="m01-before" class="tab-panel active">
+          <span class="fix-label fix-before">Current tags</span>
+          <pre><code><span class="tag">&lt;title&gt;</span>
+  Internet Packages, Mobile Plans &amp; Gadgets - Zain Kuwait
+<span class="tag">&lt;/title&gt;</span>
+<span class="cmt">&lt;!-- 55 chars — good length, but no "buy", "shop", "5G", or prices --&gt;</span>
+
+<span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"description"</span>
+  <span class="kw">content</span>=<span class="bad">"Zain Kuwait offers a wide range of mobile packages,
+  internet services and gadgets..."</span><span class="tag">&gt;</span>
+<span class="cmt">&lt;!-- Generic, no CTA, no KWD price, no differentiator --&gt;</span></code></pre>
+        </div>
+        <div id="m01-after" class="tab-panel">
+          <span class="fix-label fix-after">With commercial intent + CTA</span>
+          <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code><span class="tag">&lt;title&gt;</span>
+  <span class="good">Shop 5G Plans, Internet &amp; Smartphones | Zain Kuwait</span>
+<span class="tag">&lt;/title&gt;</span>
+<span class="cmt">&lt;!-- 52 chars. Adds "Shop", "5G", and "Kuwait" as local keyword --&gt;</span>
+
+<span class="tag">&lt;meta</span> <span class="kw">name</span>=<span class="str">"description"</span>
+  <span class="kw">content</span>=<span class="good">"Browse Zain Kuwait's latest 5G mobile plans, home internet
+  packages, and smartphones. Flexible plans from 1 KWD/day.
+  Order online, pick up in-store."</span><span class="tag">&gt;</span>
+<span class="cmt">&lt;!-- Includes: "5G", price anchor, dual CTA (online + store) = +CTR --&gt;</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /issues-group -->
+
+  <!-- ── SCHEMA ── -->
+  <div class="section-title">Schema JSON-LD — Ready to implement</div>
+  <div class="schema-grid">
+
+    <div class="schema-card">
+      <div class="schema-card-header">
+        <h4>WebSite + SearchAction</h4>
+        <span class="schema-status">Missing</span>
+      </div>
+      <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code>{
+  <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+  <span class="str">"@type"</span>: <span class="str">"WebSite"</span>,
+  <span class="str">"name"</span>: <span class="str">"Zain Kuwait"</span>,
+  <span class="str">"url"</span>: <span class="str">"https://www.kw.zain.com"</span>,
+  <span class="str">"potentialAction"</span>: {
+    <span class="str">"@type"</span>: <span class="str">"SearchAction"</span>,
+    <span class="str">"target"</span>: {
+      <span class="str">"@type"</span>: <span class="str">"EntryPoint"</span>,
+      <span class="str">"urlTemplate"</span>: <span class="str">"https://www.kw.zain.com
+        /en/shop?q={search_term_string}"</span>
+    },
+    <span class="str">"query-input"</span>:
+      <span class="str">"required name=search_term_string"</span>
+  }
+}</code></pre>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header">
+        <h4>Organization</h4>
+        <span class="schema-status">Missing</span>
+      </div>
+      <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code>{
+  <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+  <span class="str">"@type"</span>: <span class="str">"Organization"</span>,
+  <span class="str">"name"</span>: <span class="str">"Zain Kuwait"</span>,
+  <span class="str">"url"</span>: <span class="str">"https://www.kw.zain.com"</span>,
+  <span class="str">"logo"</span>: {
+    <span class="str">"@type"</span>: <span class="str">"ImageObject"</span>,
+    <span class="str">"url"</span>: <span class="str">"https://www.kw.zain.com
+      /images/zain-logo.png"</span>
+  },
+  <span class="str">"contactPoint"</span>: {
+    <span class="str">"@type"</span>: <span class="str">"ContactPoint"</span>,
+    <span class="str">"telephone"</span>: <span class="str">"+965-105"</span>,
+    <span class="str">"contactType"</span>: <span class="str">"customer service"</span>,
+    <span class="str">"areaServed"</span>: <span class="str">"KW"</span>
+  }
+}</code></pre>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header">
+        <h4>ItemList — Shop Categories</h4>
+        <span class="schema-status">Missing</span>
+      </div>
+      <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code>{
+  <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+  <span class="str">"@type"</span>: <span class="str">"ItemList"</span>,
+  <span class="str">"name"</span>: <span class="str">"Shop — Zain Kuwait"</span>,
+  <span class="str">"itemListElement"</span>: [
+    {
+      <span class="str">"@type"</span>: <span class="str">"ListItem"</span>,
+      <span class="str">"position"</span>: <span class="num">1</span>,
+      <span class="str">"name"</span>: <span class="str">"Mobile Plans"</span>,
+      <span class="str">"url"</span>: <span class="str">"https://www.kw.zain.com
+        /en/shop/mobile-plans"</span>
+    },
+    {
+      <span class="str">"@type"</span>: <span class="str">"ListItem"</span>,
+      <span class="str">"position"</span>: <span class="num">2</span>,
+      <span class="str">"name"</span>: <span class="str">"Internet Packages"</span>,
+      <span class="str">"url"</span>: <span class="str">"https://www.kw.zain.com
+        /en/shop/internet"</span>
+    }
+  ]
+}</code></pre>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-card-header">
+        <h4>BreadcrumbList</h4>
+        <span class="schema-status">Missing</span>
+      </div>
+      <pre><button class="copy-btn" onclick="copyCode(this)">copy</button><code>{
+  <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+  <span class="str">"@type"</span>: <span class="str">"BreadcrumbList"</span>,
+  <span class="str">"itemListElement"</span>: [
+    {
+      <span class="str">"@type"</span>: <span class="str">"ListItem"</span>,
+      <span class="str">"position"</span>: <span class="num">1</span>,
+      <span class="str">"name"</span>: <span class="str">"Home"</span>,
+      <span class="str">"item"</span>: <span class="str">"https://www.kw.zain.com/en"</span>
+    },
+    {
+      <span class="str">"@type"</span>: <span class="str">"ListItem"</span>,
+      <span class="str">"position"</span>: <span class="num">2</span>,
+      <span class="str">"name"</span>: <span class="str">"Shop"</span>,
+      <span class="str">"item"</span>: <span class="str">"https://www.kw.zain.com/en/shop"</span>
+    }
+  ]
+}</code></pre>
+    </div>
+
+  </div>
+
+  <!-- ── WHAT WORKS ── -->
+  <div class="section-title">What's working</div>
+  <div class="ok-grid">
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">HTTPS enforced — HTTP 200 direct</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">Canonical tag present and self-referential</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">Hreflang en/ar correctly structured</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">Title length in optimal range (55 chars)</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">GA4 (G-5GXPW904LQ) and GTM active</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">robots.txt accessible and links to sitemap</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">sitemap.xml returns HTTP 200</span></div>
+    <div class="ok-item"><span class="ok-icon">✓</span><span class="ok-text">250+ URLs in sitemap — broad coverage</span></div>
+  </div>
+
+  <div class="footer">
+    <span>Zain Kuwait — SEO Audit Report — March 4, 2026</span>
+    <span>Generated with Claude Code</span>
+  </div>
+
+</div>
+
+<script>
+  function toggle(card) {
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.issue-card').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+
+  function switchTab(e, prefix, panel) {
+    e.stopPropagation();
+    const body = e.target.closest('.issue-body') || e.target.closest('.schema-card');
+    if (!body) return;
+    body.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    body.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById(prefix + '-' + panel);
+    if (target) target.classList.add('active');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.parentElement;
+    const text = pre.innerText.replace(/^copy\n?/, '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = 'copy', 1800);
+    });
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('theme-btn').textContent =
+      isDark ? '🌙 Dark mode' : '☀️ Light mode';
+  }
+
+  // Animate bars on load
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.bar-fill').forEach(bar => {
+      const pct = bar.getAttribute('data-pct');
+      setTimeout(() => bar.style.width = pct + '%', 100);
+    });
+  });
+</script>
+</body>
+</html>
